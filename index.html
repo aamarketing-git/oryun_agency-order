@@ -6,10 +6,11 @@
 <meta name="robots" content="noindex">
 <title>오륜미네랄 대리점 주문서</title>
 <meta name="description" content="등록된 대리점 전용 주문서입니다. 20병, 100만원 단위로 주문합니다.">
+<meta property="og:url" content="https://oryunagency-order.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="오륜미네랄 대리점 주문서">
 <meta property="og:description" content="등록된 대리점 전용 주문서입니다. 20병, 100만원 단위로 주문합니다.">
-<meta property="og:image" content="og-agency.jpg">
+<meta property="og:image" content="https://oryunagency-order.vercel.app/og-agency.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -126,6 +127,8 @@ footer p{margin:10px 0 0}
 @keyframes nod{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){#mascot.on img{animation:none}}
 @media(max-width:380px){#mascot{width:136px}}
+.done .cheer,.welcome .cheer{display:block;width:150px;height:auto;margin:0 auto 10px}.done h2{font-size:24px}
+.msg{margin:0 0 16px;font-size:17.5px}.welcome{background:var(--soft);border-radius:12px;padding:18px;margin-bottom:18px;text-align:center}.welcome h4{margin:0 0 8px;font-size:21px;line-height:1.35;color:var(--deep)}.welcome p{margin:0 0 14px}
 
 </style>
 </head>
@@ -255,7 +258,7 @@ footer p{margin:10px 0 0}
 </main>
 <footer class="wrap">
   <a class="btn line" id="contact" target="_blank" rel="noopener" hidden>문의하기</a>
-  <p>아직 대리점이 아니라면 <a href="index.html">오륜미네랄 대리점 스타트 주문서</a>에서 시작해 주세요.</p>
+  <p>아직 대리점이 아니라면 <a href="https://oryunagstarter.vercel.app/">오륜미네랄 대리점 스타트 주문서</a>에서 시작해 주세요.</p>
   <p id="seller"></p>
 </footer>
 <div id="post" hidden><div class="bar">주소 검색<button type="button" class="btn line small" id="postX">닫기</button></div><div id="postBox"></div></div>
@@ -2099,6 +2102,12 @@ function find(){
 var FLOW=['신규접수','입금확인','배송중','배송완료'],SAY={'신규접수':'입금을 확인하고 있습니다','입금확인':'배송을 준비하고 있습니다','배송중':'배송 중입니다','배송완료':'배송이 완료되었습니다','보류':'확인이 필요한 주문입니다. 문의해 주세요','주문취소':'취소된 주문입니다'};
 function card(o){
   var s=el('section','card ord'),t=el('div','top');t.appendChild(el('span','',o.orderNo+' · '+(o.type==='자격취득'?'대리점 자격 취득':'대리점 주문')));t.appendChild(el('span','',o.date));s.appendChild(t);
+  // 입금이 확인되어 실제로 대리점이 된 주문에만 축하 문구를 보여 줍니다
+  if(!AG&&o.type==='자격취득'&&FLOW.indexOf(o.status)>0){
+    var c=el('div','welcome'),m=el('img','cheer');m.src='mascot.webp';m.alt='';c.appendChild(m);
+    c.appendChild(el('h4','','대리점이 되신 것을 축하드립니다!'));
+    c.appendChild(el('p','','이제 대리점만의 가격으로 오륜미네랄을 만나실 수 있습니다. 나와 가족, 이웃에게 건강한 일상을 전하는 주인공이 되어 보세요.'));
+    var k=el('a','btn','대리점 주문서로 가기');k.href='https://oryunagency-order.vercel.app/';c.appendChild(k);s.appendChild(c)}
   s.appendChild(el('h3','',SAY[o.status]||o.status));
   var at=FLOW.indexOf(o.status);
   if(at>=0){var u=el('ol','steps');['접수','입금확인','배송중','완료'].forEach(function(n,i){u.appendChild(el('li',i<=at?'on':'',n))});s.appendChild(u)}
