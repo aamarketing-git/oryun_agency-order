@@ -64,6 +64,19 @@ header :focus-visible{outline-color:#fff}
 .acct{background:var(--ivory);border:1.5px solid var(--ivoryline);border-radius:12px;padding:14px 16px;margin:16px 0 2px}
 .acct .t{font-weight:800;color:var(--deep);font-size:16px;margin-bottom:3px}
 .acct .b{font-weight:700;font-size:19px;line-height:1.45}
+.payopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.payopt{position:relative;display:block;margin:0}
+.payopt input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0}
+.payopt span{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px solid #c9bfcc;border-radius:12px;background:#fff;font-weight:800;font-size:18px;color:var(--sub);cursor:pointer}
+.payopt input:checked+span{border-color:var(--main);background:var(--soft);color:var(--deep);box-shadow:inset 0 0 0 1px var(--main)}
+.payopt input:focus-visible+span{outline:3px solid var(--main);outline-offset:2px}
+.cardguide{background:var(--soft);border:1.5px solid var(--main);border-radius:12px;padding:14px 16px;margin:16px 0 2px;font-weight:700;font-size:17px;line-height:1.5;color:var(--deep)}
+.kakao{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:12px;background:#FEE500;color:#191919;font-weight:800;font-size:17.5px;line-height:1.25;text-decoration:none;padding:10px 14px;margin-top:16px;border:0}
+.kakao svg{flex:none;width:26px;height:26px;fill:#191919}
+.kakao .kt{display:flex;flex-direction:column;text-align:left}
+.kakao .kt small{font-weight:600;font-size:13.5px;opacity:.75}
+.kakao:active{background:#f2d900}
+footer .kakao{margin:0 0 14px}
 .note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:13px 15px;margin:14px 0 0;font-size:16px}
 .note strong{font-weight:800}
 .ok{background:var(--soft);border-radius:10px;padding:14px 16px;font-weight:600}
@@ -120,7 +133,7 @@ footer p{margin:10px 0 0}
     <section class="card" id="pendingBox" hidden><h2>전송이 끝나지 않은 주문이 있습니다</h2><p>지난번에 작성한 주문이 접수됐는지 확인되지 않았습니다. 다시 보내도 중복으로 접수되지 않습니다.</p><p class="err" id="pendErr"></p><button type="button" class="btn" id="resend">다시 보내기</button></section>
 
     <section class="card done" id="done" hidden><h2>주문이 접수되었습니다</h2><div class="no" id="okNo"></div><p id="okSum"></p>
-      <p class="help">입금이 확인되면 배송을 준비합니다.</p><br>
+      <p class="help" id="okHelp">입금이 확인되면 배송을 준비합니다.</p><br>
       <button type="button" class="btn" id="goFind">주문 상태 보기</button><br><button type="button" class="btn line" id="again">새 주문하기</button></section>
 
     <form id="form" novalidate autocomplete="on">
@@ -137,15 +150,27 @@ footer p{margin:10px 0 0}
     </section>
 
     <section class="card">
-      <h2><span class="n">2단계</span> 주문 · 입금 확인</h2>
+      <h2><span class="n">2단계</span> 주문 · 결제</h2>
       <label class="f" for="qtyIn">주문 수량 (20병 = 100만원 단위)</label>
       <div class="qty"><button type="button" id="minus" aria-label="수량 줄이기">−</button><span class="unit"><input type="text" inputmode="numeric" id="qtyIn" autocomplete="off"><i>병</i></span><button type="button" id="plus" aria-label="수량 늘리기">+</button></div>
       <p class="help" id="unitHelp" role="status"></p>
       <div class="totalbox"><span>주문 금액 합계</span><strong id="totalKrw">1,000,000원</strong></div>
-      <div class="acct"><div class="t">입금 계좌 안내</div><div class="b" id="bankInfo">본사 안내 계좌로 주문 금액을 입금해 주세요.</div></div>
-      <label class="f" for="depositor">입금자명</label>
-      <input type="text" id="depositor" maxlength="40" placeholder="비우면 주문자 이름으로 기재됩니다">
-      <label class="check"><input type="checkbox" id="paid"><span>위 금액을 입금 완료했습니다.</span></label>
+      <label class="f" id="payLabel">결제수단</label>
+      <div class="payopts" role="radiogroup" aria-labelledby="payLabel">
+        <label class="payopt"><input type="radio" name="payMethod" id="payBank" value="계좌이체" checked><span>계좌이체</span></label>
+        <label class="payopt"><input type="radio" name="payMethod" id="payCard" value="카드결제"><span>카드결제</span></label>
+      </div>
+      <div id="bankBox">
+        <div class="acct"><div class="t">입금 계좌 안내</div><div class="b" id="bankInfo">본사 안내 계좌로 입금해 주세요. (시트 설정 탭 '입금계좌'에 입력 시 자동 표시)</div></div>
+        <label class="f" for="depositor">입금자명</label>
+        <input type="text" id="depositor" maxlength="40" placeholder="비우면 주문자 이름으로 기재됩니다">
+        <label class="check"><input type="checkbox" id="paid"><span>위 금액을 입금 완료했습니다.</span></label>
+      </div>
+      <div id="cardBox" hidden>
+        <div class="cardguide">카드결제 안내: 주문 접수 후 본사 담당자가 카드결제 링크(또는 단말기)를 안내해 드립니다.</div>
+        <label class="check"><input type="checkbox" id="cardConfirm"><span>카드결제 요청 확인</span></label>
+      </div>
+      <a class="kakao" href="https://pf.kakao.com/_gcNxbX/chat" target="_blank" rel="noopener" aria-label="카카오톡 채널 문의 · 오륜미네랄 채널"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5C6.4 2.5 2 6.1 2 10.5c0 2.5 1.5 4.7 3.8 6.1l-.9 4c-.1.4.3.7.6.5l4.2-2.5c.7.1 1.5.2 2.3.2 5.6 0 10-3.6 10-8S17.6 2.5 12 2.5z"/></svg><span class="kt"><span>카카오톡 채널 문의</span><small>오륜미네랄 채널</small></span></a>
     </section>
 
     <section class="card">
@@ -205,6 +230,7 @@ footer p{margin:10px 0 0}
   </div>
 </main>
 <footer class="wrap">
+  <a class="kakao" href="https://pf.kakao.com/_gcNxbX/chat" target="_blank" rel="noopener" aria-label="카카오톡 채널 문의 · 오륜미네랄 채널"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5C6.4 2.5 2 6.1 2 10.5c0 2.5 1.5 4.7 3.8 6.1l-.9 4c-.1.4.3.7.6.5l4.2-2.5c.7.1 1.5.2 2.3.2 5.6 0 10-3.6 10-8S17.6 2.5 12 2.5z"/></svg><span class="kt"><span>카카오톡 채널 문의</span><small>오륜미네랄 채널</small></span></a>
   <a class="btn line" id="contact" target="_blank" rel="noopener" hidden>문의하기</a>
   <p>아직 대리점이 아니라면 <a href="https://oryunagstarter.vercel.app/">오륜미네랄 대리점 스타트 주문서</a>에서 시작해 주세요.</p>
   <p id="seller"></p>
@@ -283,6 +309,11 @@ $('minus').onclick=function(){setQty(qty-unit())};$('plus').onclick=function(){s
   i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();i.blur()}}
 })();
 
+/* 2단계: 결제수단 (계좌이체 / 카드결제) */
+function payMethod(){return $('payCard').checked?'카드결제':'계좌이체'}
+function drawPay(){var card=payMethod()==='카드결제';show('bankBox',!card);show('cardBox',card)}
+$('payBank').onchange=drawPay;$('payCard').onchange=drawPay;
+
 /* 3단계: 주문자와 동일 */
 function copyOrderer(){$('receiver').value=$('name').value.trim();$('rphone').value=$('phone').value;
   if($('receiver').value.length>1)fail('receiver','');
@@ -313,7 +344,9 @@ $('form').onsubmit=function(ev){
   need('name',$('name').value.trim().length>1,'이름을 적어 주세요.');
   need('phone',digits($('phone').value).length>=9,'전화번호를 적어 주세요.');
   need('stake',!!wal($('stake').value),'0x로 시작하는 42자리 주소를 넣어 주세요.');
-  need('paid',$('paid').checked,'위 금액 입금 완료를 체크해 주세요.');
+  var pay=payMethod();
+  if(pay==='계좌이체')need('paid',$('paid').checked,'위 금액 입금 완료를 체크해 주세요.');
+  else need('cardConfirm',$('cardConfirm').checked,'카드결제 요청 확인을 체크해 주세요.');
   need('receiver',$('receiver').value.trim().length>1,'받는 분 이름을 적어 주세요.');
   need('rphone',digits($('rphone').value).length>=9,'받는 분 연락처를 적어 주세요.');
   need('addr1',$('addr1').value.trim().length>4,'배송받을 주소를 적어 주세요.');
@@ -321,7 +354,7 @@ $('form').onsubmit=function(ev){
   need('privacy',$('privacy').checked,'동의해야 주문을 접수할 수 있습니다.');
   if(bad.length){$(bad[0]).focus();$(bad[0]).scrollIntoView({block:'center'});return}
   send({type:'agency_bank',name:$('name').value.trim(),phone:$('phone').value.trim(),stake:$('stake').value.trim(),qty:qty,
-    amount:qty*cfg.unitPrice,depositor:$('depositor').value.trim(),paid:true,receiver:$('receiver').value.trim(),rphone:$('rphone').value.trim(),
+    amount:qty*cfg.unitPrice,paymentMethod:pay,depositor:pay==='계좌이체'?$('depositor').value.trim():'',paid:pay==='계좌이체',cardConfirm:pay==='카드결제',receiver:$('receiver').value.trim(),rphone:$('rphone').value.trim(),
     zip:$('zip').value.trim(),addr:($('addr1').value.trim()+' '+$('addr2').value.trim()).trim(),memo:$('memo').value.trim(),
     agreedAt:new Date().toISOString(),pact:true,privacy:true});
 };
@@ -330,6 +363,7 @@ function send(data){
   callRetry('order',data,2).then(function(j){
     store.set('pending',null);store.set('qty',null);
     $('okNo').textContent=j.orderNo;$('okSum').textContent=Number(j.qty).toLocaleString()+'병 · '+won(j.krw);
+    $('okHelp').textContent=data.paymentMethod==='카드결제'?'카드결제 안내: 주문 접수 후 본사 담당자가 카드결제 링크(또는 단말기)를 안내해 드립니다.':'입금이 확인되면 배송을 준비합니다.';
     show('form',false);show('pendingBox',false);show('done',true);tab(false);window.scrollTo(0,0);
   }).catch(function(e){
     var m=e.message;
@@ -358,14 +392,15 @@ function find(){
     if(j.total>j.orders.length)box.appendChild(el('p','help','최근 '+j.orders.length+'건만 보여 드립니다. (전체 '+j.total+'건)'));
   }).catch(function(e){$('findErr').textContent=e.message}).finally(function(){b.disabled=false;b.textContent='조회하기'});
 }
-var FLOW=['신규접수','입금확인','배송중','배송완료'],SAY={'신규접수':'입금을 확인하고 있습니다','입금확인':'배송을 준비하고 있습니다','배송중':'배송 중입니다','배송완료':'배송이 완료되었습니다','보류':'확인이 필요한 주문입니다. 문의해 주세요','주문취소':'취소된 주문입니다'};
+var FLOW=['신규접수','입금확인','배송중','완료'],SAY={'신규접수':'입금을 확인하고 있습니다','입금확인':'배송을 준비하고 있습니다','배송중':'배송 중입니다','완료':'배송이 완료되었습니다','배송완료':'배송이 완료되었습니다','보류':'확인이 필요한 주문입니다. 문의해 주세요','주문취소':'취소된 주문입니다'};
 function card(o){
+  var st=o.status==='배송완료'?'완료':o.status;
   var s=el('section','card ord'),t=el('div','top');t.appendChild(el('span','',o.orderNo+' · '+(o.type==='자격취득'?'대리점 자격 취득':'대리점 주문')));t.appendChild(el('span','',o.date));s.appendChild(t);
-  s.appendChild(el('h3','',SAY[o.status]||o.status));
-  var at=FLOW.indexOf(o.status);
+  s.appendChild(el('h3','',SAY[st]||st));
+  var at=FLOW.indexOf(st);
   if(at>=0){var u=el('ol','steps');['접수','입금확인','배송중','완료'].forEach(function(n,i){u.appendChild(el('li',i<=at?'on':'',n))});s.appendChild(u)}
   var dl=el('dl');function row(k,v){if(v){dl.appendChild(el('dt','',k));dl.appendChild(el('dd','',v))}}
-  row('수량',o.qty+'병');row('금액',o.krw?won(o.krw):'');row('받는 분',o.receiver);row('주소',o.address);row('발송일',o.shipped);row('완료일',o.done);s.appendChild(dl);
+  row('수량',o.qty+'병');row('금액',o.krw?won(o.krw):'');row('결제수단',o.paymentMethod);row('받는 분',o.receiver);row('주소',o.address);row('발송일',o.shipped);row('완료일',o.done);s.appendChild(dl);
   if(o.courier||(o.invoices&&o.invoices.length)){var v=el('div','inv');
     if(!o.invoices||!o.invoices.length)v.appendChild(el('div','',o.courier));
     (o.invoices||[]).forEach(function(n){var d=el('div');d.appendChild(el('strong','',(o.courier+' '+n).trim()));
@@ -376,7 +411,7 @@ function card(o){
 
 /* 시작 */
 function applyCfg(){
-  $('bankInfo').textContent=cfg.bankInfo||'본사 안내 계좌로 주문 금액을 입금해 주세요.';
+  $('bankInfo').textContent=cfg.bankInfo||'본사 안내 계좌로 입금해 주세요. (시트 설정 탭 \'입금계좌\'에 입력 시 자동 표시)';
   if(cfg.contact){$('contact').href=cfg.contact;show('contact',true)}else show('contact',false);
   $('seller').textContent=cfg.seller||'';
   draw();
@@ -396,7 +431,7 @@ function start(){
   });
 }
 $('reload').onclick=start;
-qty=fit(store.get('qty')||unit());draw();
+qty=fit(store.get('qty')||unit());draw();drawPay();
 start();
 })();
 </script>
